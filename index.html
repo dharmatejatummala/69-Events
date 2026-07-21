@@ -105,6 +105,23 @@
   .btn-ghost{border:1px solid var(--line);color:var(--text);}
   .btn-ghost:hover{border-color:var(--marigold);color:var(--marigold);}
 
+  /* ---------- Hamburger / mobile menu ---------- */
+  .hamburger{display:none;flex-direction:column;justify-content:center;gap:5px;width:36px;height:32px;z-index:200;}
+  .hamburger span{display:block;width:100%;height:2px;background:var(--text);border-radius:2px;transition:transform .35s ease, opacity .35s ease;}
+  .hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+  .hamburger.open span:nth-child(2){opacity:0;}
+  .hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+  .mobile-menu{
+    position:fixed;top:0;right:0;height:100vh;width:min(78vw,320px);
+    background:rgba(21,15,38,0.98);backdrop-filter:blur(16px);
+    z-index:150;display:flex;flex-direction:column;gap:6px;
+    padding:110px 32px 40px;transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);
+    border-left:1px solid var(--line);
+  }
+  .mobile-menu.open{transform:translateX(0);}
+  .mobile-menu a{padding:16px 4px;font-size:19px;font-family:var(--font-display);border-bottom:1px solid var(--line);}
+  body.menu-open{overflow:hidden;}
+
   /* ---------- Hero ---------- */
   .hero{
     min-height:100vh;display:flex;flex-direction:column;justify-content:center;
@@ -327,6 +344,8 @@
 
   @media(max-width:960px){
     .nav-links{display:none;}
+    .hamburger{display:flex;}
+    .desktop-only{display:none;}
     .about-grid,.contact-grid{grid-template-columns:1fr;gap:48px;}
     .services-grid{grid-template-columns:1fr;}
     .pricing-grid{grid-template-columns:1fr;}
@@ -334,6 +353,31 @@
     .gallery-grid{columns:2 200px;}
     .footer-top{grid-template-columns:1fr 1fr;}
     .field-row{grid-template-columns:1fr;}
+  }
+  @media(max-width:640px){
+    section{padding:90px 0;}
+    .wrap{padding:0 20px;}
+    .hero{padding-top:100px;}
+    .hero-title{font-size:clamp(38px,11vw,54px);}
+    .hero-sub{font-size:16px;padding:0 8px;}
+    .hero-cta{flex-direction:column;align-items:stretch;gap:12px;}
+    .hero-cta .btn{justify-content:center;}
+    .hero-stats{grid-template-columns:repeat(2,1fr);margin-top:56px;}
+    .stat{padding:20px 12px;}
+    .stat .num{font-size:28px;}
+    .section-head h2{font-size:clamp(28px,8vw,38px);}
+    .marquee span{font-size:17px;}
+    .gallery-grid{columns:1;}
+    .filters{gap:8px;}
+    .filter-btn{padding:8px 16px;font-size:12px;}
+    .test-card{min-width:82vw;padding:26px;}
+    .test-card p{font-size:15px;}
+    .footer-top{grid-template-columns:1fr;gap:40px;}
+    .footer-bottom{flex-direction:column;gap:10px;text-align:center;}
+    .price-card{padding:30px 24px;}
+    .wa-float{bottom:20px;right:20px;width:52px;height:52px;font-size:22px;}
+    .hero-vine{display:none;}
+    .contact-info .row{flex-wrap:wrap;}
   }
 </style>
 </head>
@@ -355,9 +399,21 @@
       <li><a href="#pricing">Pricing</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
-    <a href="#contact" class="btn btn-gold">Book Event</a>
+    <a href="#contact" class="btn btn-gold desktop-only">Book Event</a>
+    <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about">About</a>
+  <a href="#services">Services</a>
+  <a href="#portfolio">Portfolio</a>
+  <a href="#pricing">Pricing</a>
+  <a href="#contact">Contact</a>
+  <a href="#contact" class="btn btn-gold" style="justify-content:center;margin-top:12px;">Book Event</a>
+</div>
 
 <!-- ================= HERO ================= -->
 <header class="hero">
@@ -505,7 +561,7 @@
   </div>
 </section>
 
-<!-- ================= PRICING ================= -->
+<!-- ================= PRICING =================
 <section id="pricing">
   <div class="wrap">
     <div class="section-head" data-reveal>
@@ -554,7 +610,7 @@
       </div>
     </div>
   </div>
-</section>
+</section> -->
 
 <!-- ================= FAQ ================= -->
 <section id="faq">
@@ -576,8 +632,8 @@
     </div>
     <div class="contact-grid">
       <div class="contact-info" data-reveal>
-        <div class="row"><div><div class="label">Phone</div><div class="val">+91 7680879913</div></div></div>
-        <div class="row"><div><div class="label">Email</div><div class="val">sandeep@gmail.com</div></div></div>
+        <div class="row"><div><div class="label">Phone</div><div class="val">+91 76808 79913</div></div></div>
+        <div class="row"><div><div class="label">Email</div><div class="val">sandeeo@69events.in</div></div></div>
         <div class="row"><div><div class="label">Studio</div><div class="val">Vijayawada</div></div></div>
         <div class="row"><div><div class="label">Hours</div><div class="val">Mon – Sat, 10am – 7pm</div></div></div>
       </div>
@@ -665,6 +721,23 @@ gsap.set('.hero-title .line span', {y:'110%'});
 const navEl = document.getElementById('nav');
 window.addEventListener('scroll', ()=> navEl.classList.toggle('scrolled', window.scrollY>40));
 
+// ---------- Mobile menu ----------
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+function closeMenu(){
+  hamburger.classList.remove('open');
+  hamburger.setAttribute('aria-expanded','false');
+  mobileMenu.classList.remove('open');
+  document.body.classList.remove('menu-open');
+}
+hamburger.addEventListener('click', ()=>{
+  const isOpen = hamburger.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded', isOpen ? 'true':'false');
+  mobileMenu.classList.toggle('open', isOpen);
+  document.body.classList.toggle('menu-open', isOpen);
+});
+mobileMenu.querySelectorAll('a').forEach(a=> a.addEventListener('click', closeMenu));
+
 // ---------- Count up stats ----------
 gsap.registerPlugin(ScrollTrigger);
 document.querySelectorAll('[data-count]').forEach(el=>{
@@ -741,7 +814,9 @@ testimonials.forEach(([q,name,role,img])=>{
 });
 let testPos = 0;
 function moveTest(dir){
-  const cardW = 424;
+  const card = tt.querySelector('.test-card');
+  const gap = 24;
+  const cardW = card.getBoundingClientRect().width + gap;
   const max = -(testimonials.length-1)*cardW;
   testPos = Math.max(max, Math.min(0, testPos + dir*-cardW));
   gsap.to(tt, {x:testPos, duration:0.6, ease:'power3.out'});
